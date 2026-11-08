@@ -1,9 +1,12 @@
 { config, pkgs, inputs, ... }:
 
 let
-    pkgs-frozen = import inputs.nixpkgs-frozen {
+    pkgs-stable = import inputs.nixpkgs-stable {
         inherit (config.nixpkgs.hostPlatform) system;
         config.allowUnfree = true;
+    };
+    pkgs-ow-the-edge = import inputs.nixpkgs-ow-the-edge {
+        inherit (config.nixpkgs.hostPlatform) system;
     };
 in {
     programs.appimage.enable = true;  # osu-lazer
@@ -45,7 +48,7 @@ in {
 
     environment.systemPackages = with pkgs; [
         # gui applications
-        pkgs-frozen.aseprite # slow
+        pkgs-stable.aseprite # slow
         blockbench
         darktable
         gimp
@@ -53,7 +56,7 @@ in {
         krita
         mesa-demos
         mpv
-        neovide
+        pkgs-ow-the-edge.neovide
         obs-cmd
         osu-lazer-bin
         prismlauncher
@@ -72,7 +75,7 @@ in {
         aria2
         dragon-drop
         ffmpeg
-        pkgs-frozen.jiten
+        pkgs-stable.jiten
         pi-coding-agent
         playerctl
         qpwgraph
