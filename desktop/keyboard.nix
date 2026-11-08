@@ -1,36 +1,9 @@
-{ pkgs, ... }:
-
-let
-    xkb-patched = pkgs.xkeyboard-config.overrideAttrs { postPatch = ''
-        cat >>symbols/jp <<EOF
-
-        partial alphanumeric_keys xkb_symbols "abnt2_thinkpad" {
-          include "jp(106)"
-
-          name[Group1]= "Japanese (ABNT2, IBM/Lenovo ThinkPad)";
-
-          key <RCTL> {[ backslash, underscore ]};
-        };
-        EOF
-
-        ${pkgs.ed}/bin/ed -v rules/base.xml <<EOF
-        /<description>Japanese<\/description>
-        /<\/variantList>
-        -
-        a
-        <variant>
-          <configItem>
-            <name>abnt2_thinkpad</name>
-            <description>Japanese (ABNT2, IBM/Lenovo ThinkPad)</description>
-          </configItem>
-        </variant>
-        .
-        w
-        EOF
-    ''; };
-in
 {
-    environment.sessionVariables = {
-        XKB_CONFIG_ROOT = "${xkb-patched}/etc/X11/xkb";
+    services.kanata = {
+        enable = true;
+        keyboards.thinkpad = {
+            devices = [ "/dev/input/by-path/platform-i8042-serio-0-event-kbd" ];
+            config = builtins.readFile ./keyboard/thinkpad.kbd;
+        };
     };
 }
