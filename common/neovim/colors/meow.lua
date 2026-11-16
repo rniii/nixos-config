@@ -96,6 +96,9 @@ hi("@variable",           { })
 hi("@variable.member",    { })
 hi("@lsp.type.property",  { })
 
+hi("@lsp.type.enumMember.haskell", { link = "Special" })
+hi("@function.call.haskell",       { link = "Normal" })
+
 hi("SpellBad",      { sp = palette.error, undercurl = true })
 hi("SpellCap",      { sp = palette.warning, undercurl = true })
 hi("SpellRare",     { sp = palette.operator, undercurl = true })

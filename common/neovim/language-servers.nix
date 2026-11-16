@@ -13,6 +13,7 @@ in (
             (mkServer haskell-language-server "hls" {
                 hls.filetypes = [ "haskell" "lhaskell" "cabal" ];
                 hls.settings.haskell.formattingProvider = "fourmolu";
+                hls.settings.haskell.plugin.semanticTokens.globalOn = true;
             })
             (mkServer nixd)
             (mkServer typescript-language-server "ts_ls")
