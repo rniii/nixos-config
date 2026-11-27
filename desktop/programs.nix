@@ -11,6 +11,8 @@ let
 in {
     programs.appimage.enable = true;  # osu-lazer
 
+    services.flatpak.enable = true;
+
     programs.steam = {
         enable = true;
         extraCompatPackages = with pkgs; [
@@ -47,6 +49,8 @@ in {
     };
 
     environment.systemPackages = with pkgs; [
+        kdePackages.filelight
+
         # gui applications
         pkgs-stable.aseprite # slow
         blockbench

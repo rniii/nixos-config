@@ -1,12 +1,65 @@
 (defsrc
-  esc  f1  f2  f3  f4  f5  f6  f7  f8  f9  f10 f11 f12 home end ins del
-  grv  1    2    3    4    5    6    7    8    9    0    min  eql  bspc
-  tab  q    w    e    r    t    y    u    i    o    p    lbrc rbrc  ret
-  caps a    s    d    f    g    h    j    k    l    semi apos bksl
-  lsft lsgt z    x    c    v    b    n    m    ,    .    /         rsft
-  lctl lmet lalt          spc         ralt rmet rctl left up down right
+    esc  f1  f2  f3  f4  f5  f6  f7  f8  f9  f10 f11 f12 home end ins del
+    grv  1    2    3    4    5    6    7    8    9    0    min  eql  bspc
+    tab  q    w    e    r    t    y    u    i    o    p    lbrc rbrc  ret
+    caps a    s    d    f    g    h    j    k    l    scln apos bksl
+    lsft lsgt z    x    c    v    b    n    m    ,    .    /    ro   rsft
+    lctl lmet lalt          spc          ralt rmet rctl left up down rght
 )
 
-(deflayermap (base)
-    caps lctl
-    rctl /)
+(deflayer base
+    esc  f1  f2  f3  f4  f5  f6  f7  f8  f9  f10 f11 f12 home end ins del
+    grv  1    2    3    4    5    6    7    8    9    0    min  eql  bspc
+    tab  q    w    e    r    t    y    u    i    o    p    lbrc rbrc  ret
+    @lce a    s    d    f    g    h    j    k    l    scln apos bksl
+    @snv lsgt z    x    c    v    b    n    m    ,    .    /    ro   @snr
+    @lce lmet lalt          spc          ralt rmet ro   left up down rght
+)
+
+(defalias
+    lce (tap-dance 240 (lctl esc))
+    snv (tap-dance 240 (lsft (layer-switch nav)))
+    snr (tap-dance 240 (rsft (layer-switch gaming)))
+)
+
+(deflayermap (nav)
+    caps (tap-hold-press 240 240 (layer-switch base) (multi lctl (layer-while-held base)))
+    lctl (multi lctl (layer-while-held base))
+    lmet (multi lmet (layer-while-held base))
+    lalt (multi lalt (movemouse-speed 25))
+    spc  (multi spc  (movemouse-speed 25))
+    ralt (multi ralt (movemouse-speed 25))
+
+    a (tap-hold-press 240 240 mmtp nop0)
+    s mrgt
+    d mlft
+
+    j (template-expand mousekey movemouse-accel-left  mwheel-accel-left)
+    k (template-expand mousekey movemouse-accel-down  mwheel-accel-down)
+    i (template-expand mousekey movemouse-accel-up    mwheel-accel-up)
+    l (template-expand mousekey movemouse-accel-right mwheel-accel-right)
+)
+
+(deflayermap (gaming)
+    grv (multi grv (layer-switch chat))
+    rsft (layer-switch base)
+
+    j (fork (movemouse-accel-left  16 600 4 32) (mwheel-accel-left  4.6 384 1.5 0) (nop0))
+    k (fork (movemouse-accel-down  16 600 4 32) (mwheel-accel-down  3.0 240 1.5 0) (nop0))
+    i (fork (movemouse-accel-up    16 600 4 32) (mwheel-accel-up    3.0 240 1.5 0) (nop0))
+    l (fork (movemouse-accel-right 16 600 4 32) (mwheel-accel-right 4.6 384 1.5 0) (nop0))
+
+    scln mlft
+    apos mrgt
+)
+
+(deflayermap (chat)
+    enter (multi enter (layer-switch gaming))
+    esc   (multi esc   (layer-switch gaming))
+)
+
+(deftemplate mousekey (movemouse mwheel)
+    (fork ($movemouse 16 600 4 32) ($mwheel 3 240 1.5 0) (nop0))
+)
+
+;; vim: set ft=lisp nolisp:
