@@ -72,7 +72,6 @@
         # shell
         ascii
         cowsay
-        hyperfine
         jp2a
         jq
         libqalculate # qalc cli

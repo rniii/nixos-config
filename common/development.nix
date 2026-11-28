@@ -30,5 +30,9 @@
         luajit
         python3
         ruby
+
+        # Utils
+        hyperfine
+        watchexec
     ];
 }

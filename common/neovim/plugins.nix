@@ -64,6 +64,7 @@ in (
                 (mkPlugin blink-cmp {
                     keymap.preset = "super-tab";
                     signature.enabled = true;
+                    signature.show_on_insert = true;
                 })
             ];
         })

@@ -5,9 +5,6 @@ let
         inherit (config.nixpkgs.hostPlatform) system;
         config.allowUnfree = true;
     };
-    pkgs-ow-the-edge = import inputs.nixpkgs-ow-the-edge {
-        inherit (config.nixpkgs.hostPlatform) system;
-    };
 in {
     programs.appimage.enable = true;  # osu-lazer
 
@@ -60,7 +57,7 @@ in {
         krita
         mesa-demos
         mpv
-        pkgs-ow-the-edge.neovide
+        neovide
         obs-cmd
         osu-lazer-bin
         prismlauncher
@@ -80,18 +77,19 @@ in {
         dragon-drop
         ffmpeg
         pkgs-stable.jiten
-        pi-coding-agent
+        # pi-coding-agent
         playerctl
         qpwgraph
-        (rsgain.overrideAttrs {
-            version = "3.7-20260322";
-            src = pkgs.fetchFromGitHub {
-                owner = "complexlogic";
-                repo  = "rsgain";
-                rev   = "bf7aa405de39bcf419b81f064902d5235834cb3a";
-                hash  = "sha256-d9wEe5QQX0Kq7+FhG2vp5ICvpyX8E/zd6mgLk/tbCxE=";
-            };
-        })
+        rsgain
+        # (rsgain.overrideAttrs {
+        #     version = "3.7-20260322";
+        #     src = pkgs.fetchFromGitHub {
+        #         owner = "complexlogic";
+        #         repo  = "rsgain";
+        #         rev   = "bf7aa405de39bcf419b81f064902d5235834cb3a";
+        #         hash  = "sha256-d9wEe5QQX0Kq7+FhG2vp5ICvpyX8E/zd6mgLk/tbCxE=";
+        #     };
+        # })
         wl-clipboard
         yt-dlp
     ];
