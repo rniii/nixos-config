@@ -15,6 +15,7 @@
         forAllHosts = lib.genAttrs [
             "aaya"
             "atri"
+            "berry"
             "compute2"
             "installer"
             "testvm"
@@ -23,6 +24,7 @@
 
         forAllSystems = lib.genAttrs [
             "x86_64-linux"
+            "aarch64-linux"
         ];
 
         # forAllSystems = with lib; genAttrs (pipe self.nixosConfigurations [
