@@ -36,6 +36,7 @@
         promptInit = ''
             set -g fish_color_command --reset
             set -g fish_color_param --reset
+            set -g fish_color_autosuggestion black --dim
 
             function fish_prompt
                 echo -n -s \

@@ -34,10 +34,10 @@
     s mrgt
     d mlft
 
-    j (template-expand mousekey movemouse-accel-left  mwheel-accel-left)
-    k (template-expand mousekey movemouse-accel-down  mwheel-accel-down)
-    i (template-expand mousekey movemouse-accel-up    mwheel-accel-up)
-    l (template-expand mousekey movemouse-accel-right mwheel-accel-right)
+    j (fork (movemouse-accel-left  16 600 4 32) (mwheel-accel-left  4.6 384 1.5 0) (nop0))
+    k (fork (movemouse-accel-down  16 600 4 32) (mwheel-accel-down  3.0 240 1.5 0) (nop0))
+    i (fork (movemouse-accel-up    16 600 4 32) (mwheel-accel-up    3.0 240 1.5 0) (nop0))
+    l (fork (movemouse-accel-right 16 600 4 32) (mwheel-accel-right 4.6 384 1.5 0) (nop0))
 )
 
 (deflayermap (gaming)
