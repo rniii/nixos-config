@@ -10,7 +10,9 @@ in (
         programs.neovim.languageServers = with pkgs; [
             (mkServer ccls)
             (mkServer emmet-language-server "emmet_language_server")
-            (mkServer haskell-language-server "hls" {
+            (mkServer (haskell-language-server.override {
+                supportedGhcVersions = [ "910" "912" ];
+            }) "hls" {
                 hls.filetypes = [ "haskell" "lhaskell" "cabal" ];
                 hls.settings.haskell.formattingProvider = "fourmolu";
                 hls.settings.haskell.plugin.semanticTokens.globalOn = true;

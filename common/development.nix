@@ -5,7 +5,7 @@
 
     environment.systemPackages = with pkgs; [
         # Haskell
-        ghc
+        haskell.compiler.ghc910
         stack
 
         # JavaScript
