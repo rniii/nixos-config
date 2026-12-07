@@ -1,4 +1,4 @@
-{ lib, inputs, ... }:
+{ lib, inputs, pkgs, ... }:
 
 {
     imports = with inputs; [
@@ -8,14 +8,47 @@
         "${nixos-hardware}/common/cpu/amd"
         "${nixos-hardware}/common/gpu/amd"
         "${nixos-hardware}/common/cpu/amd/pstate.nix"
+
+        cachyos.nixosModules.cachyos-eac
+        cachyos.nixosModules.epic-eac
     ];
 
+    nixpkgs.overlays = [ inputs.cachyos.overlays.pinned ];
+
+    cachyos-eac.enableBootloader = true;
+
+    specialisation.fortnite.configuration = {
+        cachyos-eac.enable = true;
+        services.epic-eac.enable = true;
+        boot.extraModulePackages = lib.mkForce [ ];
+    };
+
+    environment.systemPackages = [ pkgs.sbctl pkgs.sbsigntool ];
+
+    systemd.tmpfiles.rules = [
+        "d /var/lib/sbctl/keys/custom/db 0700 root root -"
+        "C /var/lib/sbctl/keys/custom/db/cachyos-eac-ca.crt 0644 root root - ${pkgs.cachyosKernels.cachyos-eac-signing-key}/cachyos-eac-ca.crt"
+    ];
+
+    boot.loader.systemd-boot.extraInstallCommands = ''
+        if [ -f /var/lib/sbctl/keys/db/db.key ]; then
+            for k in /boot/EFI/nixos/*-bzImage.efi; do
+                [ -e "$k" ] || continue
+                case "$k" in
+                    *cachyos-eac*) continue ;;
+                esac
+                ${pkgs.sbctl}/bin/sbctl sign -s "$k" || true
+            done
+        fi
+    '';
+
     networking.hostName = "aaya";
+
     i18n.defaultLocale = lib.mkForce "ja_JP.UTF-8";
     programs.firefox.languagePacks = [ "ja" ];
 
     boot.extraModprobeConfig = ''
-        options ttm pages_limit=3773154
+        options ttm pages_limit=1953125
     '';
 
     hardware.bluetooth.enable = true;
@@ -79,9 +112,7 @@
     hardware.enableRedistributableFirmware = true;
 
     boot.initrd.availableKernelModules = [ "nvme" "xhci_pci" "usbhid" "usb_storage" "sd_mod" ];
-    boot.initrd.kernelModules = [ ];
     boot.kernelModules = [ "kvm-amd" ];
-    boot.extraModulePackages = [ ];
 
     fileSystems = let
         bootPart = {
