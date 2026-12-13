@@ -34,13 +34,20 @@
         #     uniqueStrings
         # ]);
     in {
-        packages = forAllSystems (system: with nixpkgs.legacyPackages.${system}; {
-            discord-rich-presence-nvim = callPackage
+        packages = forAllSystems (system: let
+            pkgs = nixpkgs.legacyPackages.${system};
+            pkgs-unfree = import nixpkgs {
+                inherit system;
+                config.allowUnfree = true;
+            };
+        in {
+            discord-rich-presence-nvim = pkgs.callPackage
                 ./pkgs/discord-rich-presence.nvim/package.nix {};
-            neov-ime-nvim = callPackage
+            neov-ime-nvim = pkgs.callPackage
                 ./pkgs/neov-ime-nvim/package.nix {};
-            twoslash-queries-nvim = callPackage
+            twoslash-queries-nvim = pkgs.callPackage
                 ./pkgs/twoslash-queries-nvim/package.nix {};
+            egl-umu = pkgs-unfree.callPackage ./pkgs/egl-umu/package.nix {};
         });
 
         nixosConfigurations = forAllHosts (host: lib.nixosSystem {

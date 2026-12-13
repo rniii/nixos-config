@@ -52,6 +52,7 @@ in {
         pkgs-stable.aseprite # slow
         blockbench
         darktable
+        inputs.self.packages.${pkgs.stdenv.system}.egl-umu
         gimp
         keepassxc
         krita
