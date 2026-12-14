@@ -64,6 +64,7 @@ in {
         prismlauncher
         signal-desktop
         strawberry
+        inputs.self.packages.${pkgs.stdenv.system}.sunbird
         supersonic
         syncplay
         vesktop

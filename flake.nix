@@ -48,6 +48,7 @@
             twoslash-queries-nvim = pkgs.callPackage
                 ./pkgs/twoslash-queries-nvim/package.nix {};
             egl-umu = pkgs-unfree.callPackage ./pkgs/egl-umu/package.nix {};
+            sunbird = pkgs.callPackage ./pkgs/sunbird/package.nix {};
         });
 
         nixosConfigurations = forAllHosts (host: lib.nixosSystem {
