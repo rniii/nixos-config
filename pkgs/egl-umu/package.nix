@@ -18,6 +18,7 @@
     util-linux,
     umu-launcher,
     epic-games-launcher,
+    proton-ge-bin,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
@@ -60,7 +61,8 @@ stdenv.mkDerivation (finalAttrs: {
         makeWrapper $out/libexec/egl-umu/egl-umu $out/bin/egl-umu \
             --inherit-argv0 \
             --prefix PATH : ${lib.makeBinPath finalAttrs.runtimeDeps} \
-            --set-default EGL_LAUNCHER $out/bin/egl-bin
+            --set-default EGL_LAUNCHER $out/bin/egl-bin \
+            --set-default PROTONPATH ${proton-ge-bin.steamcompattool}
 
         ln -s ${lib.getExe epic-games-launcher} $out/bin/egl-bin
 
@@ -76,7 +78,7 @@ stdenv.mkDerivation (finalAttrs: {
     '';
 
     meta = {
-        description = "Run Epic Games Launcher games through umu-launcher with UMU-Proton";
+        description = "Run Epic Games Launcher games through umu-launcher with GE-Proton";
         homepage = "https://github.com/Open-Wine-Components/egl-umu";
         license = lib.licenses.gpl3Plus;
         platforms = [ "x86_64-linux" ];
