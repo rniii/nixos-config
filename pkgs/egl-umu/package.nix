@@ -62,7 +62,8 @@ stdenv.mkDerivation (finalAttrs: {
             --inherit-argv0 \
             --prefix PATH : ${lib.makeBinPath finalAttrs.runtimeDeps} \
             --set-default EGL_LAUNCHER $out/bin/egl-bin \
-            --set-default PROTONPATH ${proton-ge-bin.steamcompattool}
+            --set-default PROTONPATH ${proton-ge-bin.steamcompattool} \
+            --run 'export BRIDGE_RPC_PATH="''${BRIDGE_RPC_PATH:-''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}}"'
 
         ln -s ${lib.getExe epic-games-launcher} $out/bin/egl-bin
 
