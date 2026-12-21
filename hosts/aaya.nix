@@ -49,6 +49,8 @@
 
     boot.extraModprobeConfig = ''
         options ttm pages_limit=1953125
+        # mitigation for audio driver not restoring device after sleep correctly
+        options snd_hda_intel power_save=0 power_save_controller=N
     '';
 
     hardware.bluetooth.enable = true;
