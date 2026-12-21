@@ -137,6 +137,18 @@
         { device = "/dev/disk/by-uuid/57bda0f8-3329-4653-9656-a116b79fcbcd"; }
     ];
 
+    zramSwap = {
+        enable = true;
+        memoryPercent = 50;
+        priority = 100;
+    };
+
+    boot.kernel.sysctl = {
+        "vm.swappiness" = 100;
+        "vm.watermark_scale_factor" = 100;
+        "vm.min_free_kbytes" = 196608;
+    };
+
     nixpkgs.hostPlatform = "x86_64-linux";
     hardware.cpu.amd.updateMicrocode = true;
 }
