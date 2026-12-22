@@ -19,8 +19,26 @@
     umu-launcher,
     epic-games-launcher,
     proton-ge-bin,
+    writeScript,
 }:
 
+let
+    proton = proton-ge-bin.steamcompattool;
+
+    # As a Wine service, rpc-bridge falls back to looking for XDG_RUNTIME_DIR
+    # in the first 8191 bytes of /proc/self/environ. Put it first after umu
+    # and the Steam runtime have finished rearranging the environment.
+    launchProton = writeScript "egl-umu-proton" ''
+        #!${lib.getExe python3}
+        import os
+        import sys
+
+        proton = "${proton}/proton"
+        runtime = os.environ.pop("XDG_RUNTIME_DIR", None) or f"/run/user/{os.getuid()}"
+        env = {"XDG_RUNTIME_DIR": runtime, **os.environ}
+        os.execve(proton, [proton, *sys.argv[1:]], env)
+    '';
+in
 stdenv.mkDerivation (finalAttrs: {
     pname = "egl-umu";
     version = "0-unstable-2026-12-03";
@@ -58,12 +76,15 @@ stdenv.mkDerivation (finalAttrs: {
 
         install -Dm755 egl-umu $out/libexec/egl-umu/egl-umu
 
+        mkdir -p $out/libexec/proton
+        ln -s ${proton}/* $out/libexec/proton/
+        ln -sfn ${launchProton} $out/libexec/proton/proton
+
         makeWrapper $out/libexec/egl-umu/egl-umu $out/bin/egl-umu \
             --inherit-argv0 \
             --prefix PATH : ${lib.makeBinPath finalAttrs.runtimeDeps} \
             --set-default EGL_LAUNCHER $out/bin/egl-bin \
-            --set-default PROTONPATH ${proton-ge-bin.steamcompattool} \
-            --run 'export BRIDGE_RPC_PATH="''${BRIDGE_RPC_PATH:-''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}}"'
+            --set-default PROTONPATH $out/libexec/proton
 
         ln -s ${lib.getExe epic-games-launcher} $out/bin/egl-bin
 
