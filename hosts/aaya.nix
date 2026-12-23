@@ -30,6 +30,7 @@
         "C /var/lib/sbctl/keys/custom/db/cachyos-eac-ca.crt 0644 root root - ${pkgs.cachyosKernels.cachyos-eac-signing-key}/cachyos-eac-ca.crt"
     ];
 
+    boot.loader.systemd-boot.configurationLimit = 4;
     boot.loader.systemd-boot.extraInstallCommands = ''
         if [ -f /var/lib/sbctl/keys/db/db.key ]; then
             for k in /boot/EFI/nixos/*-bzImage.efi; do
