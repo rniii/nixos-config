@@ -4,10 +4,11 @@
     imports = with inputs; [
         ../desktop
 
+        # e14 amd profile disables hardware iommu due to an old BIOS bug, which we don't have
+        # don't use `nixos-hardware.lenovo-thinkpad-e14-amd`
         "${nixos-hardware}/lenovo/thinkpad/e14"
-        "${nixos-hardware}/common/cpu/amd"
-        "${nixos-hardware}/common/gpu/amd"
         "${nixos-hardware}/common/cpu/amd/pstate.nix"
+        "${nixos-hardware}/common/gpu/amd"
 
         cachyos.nixosModules.cachyos-eac
         cachyos.nixosModules.epic-eac
@@ -55,6 +56,24 @@
     '';
 
     hardware.bluetooth.enable = true;
+    hardware.trackpoint.device = "TPPS/2 Elan TrackPoint";
+
+    services.power-profiles-daemon.enable = true;
+    environment.etc."xdg/powerdevilrc".text = ''
+        [AC][Performance]
+        PowerProfile=performance
+
+        [Battery][Performance]
+        PowerProfile=balanced
+
+        [LowBattery][Performance]
+        PowerProfile=power-saver
+    '';
+
+    # suspend the Ethernet controller when the link is down
+    services.udev.extraRules = ''
+        ACTION=="add", SUBSYSTEM=="pci", ENV{PCI_ID}=="10EC:8168", ATTR{power/control}="auto"
+    '';
 
     services.broadcast-box.enable = true;
 
@@ -124,16 +143,17 @@
             options = [ "umask=0077" ];
         };
 
-        mkSubvol = name: options: {
+        # Btrfs shares the compression policy across all three subvolumes.
+        mkSubvol = name: {
             device  = "/dev/disk/by-uuid/fa4c70d3-1e21-4cc0-bc5b-a4f868b80cb0";
             fsType  = "btrfs";
-            options = [ "subvol=${name}" ] ++ options;
+            options = [ "subvol=${name}" "noatime" "compress=zstd:3" ];
         };
     in {
         "/boot" = bootPart;
-        "/"     = mkSubvol "root" [ "noatime" "compress" ];
-        "/nix"  = mkSubvol "nix"  [ "noatime" "compress" ];
-        "/home" = mkSubvol "home" [ "noatime" ];
+        "/"     = mkSubvol "root";
+        "/nix"  = mkSubvol "nix";
+        "/home" = mkSubvol "home";
     };
 
     swapDevices = [
