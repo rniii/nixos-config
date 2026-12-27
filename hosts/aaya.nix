@@ -14,6 +14,8 @@
         cachyos.nixosModules.epic-eac
     ];
 
+    nix.optimise.automatic = true;
+
     nixpkgs.overlays = [ inputs.cachyos.overlays.pinned ];
 
     cachyos-eac.enableBootloader = true;
