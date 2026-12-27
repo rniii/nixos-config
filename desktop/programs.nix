@@ -71,7 +71,13 @@ in {
 
         # tuis
         lazygit
-        taskwarrior3
+        (taskwarrior3.overrideAttrs (old: lib.optionalAttrs (old.version == "3.6.0") {
+            # Cargo 1.100 reads cxxbridge-cmd's lockfile, which pins clap 4.6.7.
+            # Let the tool resolve against Taskwarrior's vendored clap 4.6.6.
+            postPatch = (old.postPatch or "") + ''
+                rm "$cargoDepsCopy"/source-registry-*/cxxbridge-cmd-1.0.205/Cargo.lock
+            '';
+        }))
         timewarrior
 
         # other

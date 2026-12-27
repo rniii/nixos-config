@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 
 {
     documentation.dev.enable = true;
@@ -28,7 +28,7 @@
 
         # Other
         luajit
-        python3
+        inputs.nixpkgs-ow-the-edge.legacyPackages.${pkgs.stdenv.system}.python3
         ruby
 
         # Utils

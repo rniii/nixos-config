@@ -2,7 +2,7 @@
     inputs = {
         nixpkgs.url = "nixpkgs/nixos-unstable";
         nixpkgs-stable.url = "nixpkgs/nixos-26.05";
-        # nixpkgs-ow-the-edge.url = "github:nixos/nixpkgs/master";
+        nixpkgs-ow-the-edge.url = "github:nixos/nixpkgs/master";
         nixos-hardware = {
             url = "nixos-hardware";
             inputs.nixpkgs.follows = "nixpkgs";
