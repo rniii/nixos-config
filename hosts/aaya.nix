@@ -79,6 +79,20 @@
 
     services.broadcast-box.enable = true;
 
+    systemd.user.services.codex = {
+        description = "Codex app server";
+        wantedBy = [ "default.target" ];
+        unitConfig.ConditionUser = "rini";
+        enableDefaultPath = false;
+        restartIfChanged = false;
+        serviceConfig = {
+            # Run the Nix binary directly so Codex doesn't install its own updater.
+            ExecStart = "${lib.getExe pkgs.codex} app-server --listen unix://";
+            Restart = "on-failure";
+            RestartSec = 5;
+        };
+    };
+
     services.sunshine = {
         enable = true;
         autoStart = false;
