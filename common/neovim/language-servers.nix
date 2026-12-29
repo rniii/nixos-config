@@ -8,6 +8,9 @@ let
 
     inherit (inputs.nixpkgs-ow-the-edge.legacyPackages.${pkgs.stdenv.system})
         ccls;
+
+    inherit (inputs.self.packages.${pkgs.stdenv.system})
+        kotlin-lsp;
 in (
     lib.mkIf cfg.enableLspPlugins {
         programs.neovim.languageServers = with pkgs; [
@@ -19,6 +22,21 @@ in (
                 hls.filetypes = [ "haskell" "lhaskell" "cabal" ];
                 hls.settings.haskell.formattingProvider = "fourmolu";
                 hls.settings.haskell.plugin.semanticTokens.globalOn = true;
+            })
+            (mkServer (jdt-language-server.overrideAttrs (old: {
+                # Keep Eclipse metadata in the language server's workspace.
+                postPatch = old.postPatch + ''
+                    substituteInPlace bin/jdtls.py \
+                        --replace-fail '+ known_args.jvm_arg' \
+                            '+ ["-Djava.import.generatesMetadataFilesAtProjectRoot=false"] + known_args.jvm_arg'
+                '';
+            })) "jdtls")
+            (mkServer kotlin-lsp "kotlin_lsp" {
+                # Prefer the whole Gradle build over a submodule's build script.
+                kotlin_lsp.root_markers = [
+                    [ "settings.gradle" "settings.gradle.kts" "mvnw" ".mvn" ]
+                    [ "build.gradle" "build.gradle.kts" "pom.xml" "workspace.json" ]
+                ];
             })
             (mkServer nixd)
             (mkServer typescript-language-server "ts_ls")
