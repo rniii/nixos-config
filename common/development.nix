@@ -1,4 +1,4 @@
-{ pkgs, inputs, ... }:
+{ lib, pkgs, inputs, ... }:
 
 {
     documentation.dev.enable = true;
@@ -17,6 +17,8 @@
         # C
         clang
         clang-tools
+        (lib.setPrio 11 gcc)
+        tinycc
         meson
         ninja
         pkg-config
