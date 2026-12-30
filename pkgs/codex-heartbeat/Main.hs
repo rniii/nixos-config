@@ -2,16 +2,18 @@
 
 module Main (main) where
 
-import Control.Concurrent (MVar, forkIO, newMVar, withMVar)
+import Control.Applicative (asum)
+import Control.Concurrent (MVar, forkIO, modifyMVar, newMVar)
 import Control.Concurrent.Chan (Chan, dupChan, newChan, readChan, writeChan)
 import Control.Exception (bracket)
 import Control.Monad (forever, void)
-import Data.Aeson (eitherDecode, encode)
-import Data.Aeson.Types (FromJSON (..), ToJSON (..), Value (Null), object, withObject, (.:), (.:?), (.=))
+import Data.Aeson (Value, eitherDecode, encode)
+import Data.Aeson.Types (FromJSON (..), ToJSON (..), object, parseEither, withObject, (.:), (.=))
 import Data.Scientific (Scientific)
 import Data.Text (Text)
 import Data.Text qualified as Text
 import Data.Text.IO qualified as Text
+import Data.Time (defaultTimeLocale, formatTime, getCurrentTime)
 import Network.Socket (Family (AF_UNIX), SockAddr (SockAddrUnix), SocketType (Stream), close, connect, defaultProtocol, socket)
 import Network.WebSockets (Connection, Headers, receiveData, runClientWithSocket)
 import Network.WebSockets.Client (ClientApp)
@@ -21,7 +23,6 @@ import System.Directory (getHomeDirectory)
 import System.Environment (getArgs)
 import System.Exit (die)
 import System.FilePath ((</>))
-import Data.Time (getCurrentTime, formatTime, defaultTimeLocale)
 
 data Options = Options
     { optSock    :: FilePath
@@ -44,15 +45,15 @@ getDefaultOptions = do
 optionDescrs :: [OptDescr (Options -> Options)]
 optionDescrs =
     [ Option [] ["socket"]
-        (ReqArg (\s o -> o { optSock = s }) "SOCKET")      "path to unix socket"
+        (ReqArg (\s o -> o { optSock = s }) "SOCKET")              "path to unix socket"
     , Option [] ["timeout"]
-        (ReqArg (\t o -> o { optTimeout = read t }) "NUM") "max NUM seconds timeout"
+        (ReqArg (\t o -> o { optTimeout = read t }) "NUM")         "max NUM seconds timeout"
     , Option [] ["thread-id"]
-        (ReqArg (\x o -> o { threadId = Text.pack x }) "ID")         "thread UUID to nudge"
+        (ReqArg (\x o -> o { threadId = Text.pack x }) "ID")       "thread UUID to nudge"
     , Option [] ["automation-id"]
-        (ReqArg (\x o -> o { automationId = Text.pack x }) "ID")     "automation id of this heartbeat"
+        (ReqArg (\x o -> o { automationId = Text.pack x }) "ID")   "automation id of this heartbeat"
     , Option [] ["instructions"]
-        (ReqArg (\x o -> o { instructions = Text.pack x }) "TEXT")   "text in heartbeat instructions"
+        (ReqArg (\x o -> o { instructions = Text.pack x }) "TEXT") "text in heartbeat instructions"
     ]
 
 data Client = Client
@@ -64,13 +65,16 @@ data Client = Client
 newClient :: Connection -> IO Client
 newClient conn = do
     chan <- newChan
-    reqs <- newMVar 0
+    reqs <- newMVar 1
 
     void $ forkIO $ forever $ do
         bs <- receiveData conn
         case eitherDecode bs of
-            Right r -> writeChan chan r
-            Left  e -> die e
+            Right v -> case parseEither parseJSON v of
+                Right r -> writeChan chan r
+                -- Ignore notifications and server-initiated requests.
+                Left _  -> pure ()
+            Left e -> Text.putStrLn ("ignoring malformed message: " <> Text.pack e)
 
     pure $ Client conn reqs chan
 
@@ -89,10 +93,15 @@ instance (ToJSON a) => ToJSON (Request a) where
 
 callMethod :: ToJSON a => Client -> Text -> a -> IO Int
 callMethod c m p = do
-    n <- withMVar (clientReqs c) (pure . succ)
+    n <- modifyMVar (clientReqs c) $ \n ->
+        pure (succ n, n)
 
     sendTextData (clientConn c) $ encode $ Request n m p
     pure n
+
+sendNotification :: Client -> Text -> IO ()
+sendNotification c m =
+    sendTextData (clientConn c) $ encode $ object ["method" .= m]
 
 waitMethod :: ToJSON a => Client -> Text -> a -> IO Value
 waitMethod c method params = do
@@ -102,22 +111,31 @@ waitMethod c method params = do
   where
     recv n chan = readChan chan >>= \case
         ResponseOk m r | n == m -> do
-            Text.putStrLn (method <> ": " <> Text.show r)
+            Text.putStrLn (method <> ": ok")
             pure r
-        ResponseError m e | n == m -> die e
+        ResponseError m e | n == m ->
+            die (show (rpcErrorCode e) <> ": " <> Text.unpack (rpcErrorMessage e))
         _ -> recv n chan
 
-data Response a = ResponseOk Int a | ResponseError Int String
+data RpcError = RpcError
+    { rpcErrorCode    :: Int
+    , rpcErrorMessage :: Text
+    }
+
+instance FromJSON RpcError where
+    parseJSON = withObject "error" $ \o -> RpcError
+        <$> o .: "code"
+        <*> o .: "message"
+
+data Response a = ResponseOk Int a | ResponseError Int RpcError
 
 instance (FromJSON a) => FromJSON (Response a) where
     parseJSON = withObject "response" $ \o -> do
         resId <- o .: "id"
-        err   <- o .:? "error"
-        case err of
-            Just e  -> pure (ResponseError resId e)
-            Nothing -> do
-                result <- o .: "result"
-                pure (ResponseOk resId result)
+        asum
+            [ ResponseOk    resId <$> o .: "result"
+            , ResponseError resId <$> o .: "error"
+            ]
 
 -- readMethod :: (ToJSON a, FromJSON b) => Client -> Text -> a -> IO b
 -- readMethod c meth p = do
@@ -147,8 +165,8 @@ makeHeartbeat opts = do
 
     pure . Text.unlines $
         [ "<heartbeat>"
-        , "  <automation_id>" <> Text.show (automationId opts) <> "</automation_id>"
-        , "  <current_time>" <> Text.pack t <> "</current_time>"
+        , "  <automation_id>" <> automationId opts <> "</automation_id>"
+        , "  <current_time_iso>" <> Text.pack t <> "</current_time_iso>"
         , "  <instructions>"
         , instructions opts
         , "  </instructions>"
@@ -169,17 +187,18 @@ execHeartbeat opts =
             , "capabilities" .= object ["experimentalApi" .= True]
             ]
 
-        void $ waitMethod client "initialized" Null
+        sendNotification client "initialized"
 
         void $ waitMethod client "thread/resume" $ object
-            [ "threadId" .= threadId opts
+            [ "threadId"     .= threadId opts
+            , "excludeTurns" .= True
             ]
 
         beat <- makeHeartbeat opts
 
         void $ waitMethod client "turn/start" $ object
             [ "threadId"    .= threadId opts
-            , "input"       .= ()
+            , "input"       .= ([] :: [Value])
             , "turnTrigger" .= ("automation_heartbeat_scheduled" :: Text)
             , "additionalContext" .= object
                 [ "automation_run" .= object

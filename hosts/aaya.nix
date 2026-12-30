@@ -110,7 +110,7 @@ in {
                     instructions = "kyun-kyun~";
 
                     arguments = [
-                        "--thread"        threadId
+                        "--thread-id"     threadId
                         "--automation-id" automationId
                         "--instructions"  instructions
                     ];
@@ -125,9 +125,10 @@ in {
         description = "Hourly Codex heartbeat";
         wantedBy = [ "timers.target" ];
         timerConfig = {
-            OnCalendar = "hourly";
+            OnCalendar = "*:33";
+            RandomizedDelaySec = "60s";
+            AccuracySec = "1s";
             Persistent = true;
-            AccuracySec = "1min";
         };
     };
 
