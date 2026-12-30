@@ -41,6 +41,8 @@
                 config.allowUnfree = true;
             };
         in {
+            codex-heartbeat = pkgs.callPackage
+                ./pkgs/codex-heartbeat/package.nix {};
             discord-rich-presence-nvim = pkgs.callPackage
                 ./pkgs/discord-rich-presence.nvim/package.nix {};
             neov-ime-nvim = pkgs.callPackage

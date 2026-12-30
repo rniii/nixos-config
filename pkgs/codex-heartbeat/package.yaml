@@ -1,0 +1,22 @@
+# $schema: https://tangled.org/strings/rini.tngl.sh/empty-schema/raw
+
+name:     codex-heartbeat
+version:  3.3.3
+language: GHC2024
+
+ghc-options: [-Wall, -Wcompat, -Widentities]
+
+dependencies:
+    - base
+    - aeson
+    - directory
+    - filepath
+    - network
+    - scientific
+    - text
+    - time
+    - websockets
+
+executable:
+    main:        Main.hs
+    source-dirs: .

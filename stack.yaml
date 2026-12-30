@@ -1,0 +1,5 @@
+nix:
+    packages: [zlib]
+
+snapshot: lts-24.73
+packages: [pkgs/codex-heartbeat]

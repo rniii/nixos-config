@@ -1,0 +1,28 @@
+cabal-version: 1.12
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           codex-heartbeat
+version:        3.3.3
+build-type:     Simple
+
+executable codex-heartbeat
+  main-is: Main.hs
+  other-modules:
+      Paths_codex_heartbeat
+  hs-source-dirs:
+      ./
+  ghc-options: -Wall -Wcompat -Widentities
+  build-depends:
+      aeson
+    , base
+    , directory
+    , filepath
+    , network
+    , scientific
+    , text
+    , time
+    , websockets
+  default-language: GHC2024

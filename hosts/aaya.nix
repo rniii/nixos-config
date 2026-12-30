@@ -1,6 +1,9 @@
 { lib, inputs, pkgs, ... }:
 
-{
+let
+    inherit (inputs.self.packages.${pkgs.stdenv.system})
+        codex-heartbeat;
+in {
     imports = with inputs; [
         ../desktop
 
@@ -90,6 +93,41 @@
             ExecStart = "${lib.getExe pkgs.codex} app-server --listen unix://";
             Restart = "on-failure";
             RestartSec = 5;
+        };
+    };
+
+    systemd.user.services.codex-heartbeat = {
+        description = "Send a heartbeat to a Codex app-server thread";
+        requires = [ "codex.service" ];
+        after = [ "codex.service" ];
+        unitConfig.ConditionUser = "rini";
+        serviceConfig = {
+            Type = "oneshot";
+            ExecStart =
+                let
+                    threadId     = "01a2bfaf-5ae3-7950-b27c-09c7cca4ff46";
+                    automationId = "astra-heartbeat";
+                    instructions = "kyun-kyun~";
+
+                    arguments = [
+                        "--thread"        threadId
+                        "--automation-id" automationId
+                        "--instructions"  instructions
+                    ];
+                in ''
+                    ${lib.getExe codex-heartbeat} ${lib.escapeShellArgs arguments}
+                '';
+            TimeoutStartSec = "30s";
+        };
+    };
+
+    systemd.user.timers.codex-heartbeat = {
+        description = "Hourly Codex heartbeat";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+            OnCalendar = "hourly";
+            Persistent = true;
+            AccuracySec = "1min";
         };
     };
 
